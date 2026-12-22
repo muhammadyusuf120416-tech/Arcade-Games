@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17253a">
+  <title>Number Quest! — Guess the Secret</title>
+  <style>
+    :root {
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+      color: #27344a;
+      background: #17253a;
+      font-synthesis: none;
+      --ink: #27344a;
+      --muted: #748092;
+      --paper: #fff9e9;
+      --coral: #ff826d;
+      --purple: #9272f6;
+      --green: #64bd8b;
+      --gold: #ffcf5c;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(108,150,185,.38), transparent 55%),
+        linear-gradient(155deg,#1d3552,#17253a 72%);
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #7054dc; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+
+    .app { width: min(100%, 1180px); }
+    .game-shell {
+      position: relative;
+      min-height: 660px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: 30px;
+      background: linear-gradient(160deg,#d5f1db,#a6d7ce);
+      box-shadow: 0 30px 90px rgba(0,0,0,.32), inset 0 1px rgba(255,255,255,.6);
+      isolation: isolate;
+    }
+
+    .scene-sky {
+      position: absolute;
+      z-index: -2;
+      inset: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 78% 15%, rgba(255,250,198,.88), transparent 15%),
+        linear-gradient(180deg,#c8eff0 0%,#d8f1d8 57%,#aad7b6 100%);
+      transition: background .5s ease;
+    }
+
+    .landscape {
+      position: absolute;
+      right: -9%;
+      bottom: -3%;
+      left: -9%;
+      height: 39%;
+      border-radius: 50% 50% 0 0 / 28% 28% 0 0;
+      background: linear-gradient(180deg,#7ec68e,#55a779);
+      box-shadow: inset 0 15px 20px rgba(255,255,255,.2);
+      transition: background .5s ease;
+    }
+    .landscape::before, .landscape::after {
+      position: absolute;
+      top: -25%;
+      width: 75%;
+      height: 85%;
+      border-radius: 50%;
+      background: rgba(57,139,112,.25);
+      content: "";
+    }
+    .landscape::before { left: -9%; }
+    .landscape::after { right: -12%; top: -15%; }
+
+    .floating-decor {
+      position: absolute;
+      z-index: -1;
+      font-size: clamp(24px, 5vw, 46px);
+      opacity: .8;
+      pointer-events: none;
+      user-select: none;
+      animation: bob 4s ease-in-out infinite;
+    }
+    .decor-a { top: 17%; left: 8%; }
+    .decor-b { top: 28%; right: 11%; animation-delay: -1.4s; }
+    .decor-c { top: 53%; left: 17%; font-size: clamp(19px,4vw,36px); animation-delay: -2.5s; }
+    .decor-d { top: 58%; right: 20%; font-size: clamp(20px,4vw,38px); animation-delay: -.8s; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 17px 22px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #fff;
+      font-size: .94rem;
+      font-weight: 1000;
+      letter-spacing: .1em;
+      text-shadow: 0 2px 6px rgba(25,34,51,.24);
+      text-transform: uppercase;
+    }
+    .brand-mark {
+      display: grid;
+      width: 37px;
+      height: 37px;
+      place-items: center;
+      border: 2px solid rgba(255,255,255,.75);
+      border-radius: 13px;
+      background: linear-gradient(135deg,#ffd86f,#ff986f);
+      box-shadow: 0 4px 12px rgba(53,45,49,.2);
+      font-size: 19px;
+    }
+    .top-actions { display: flex; gap: 8px; }
+    .icon-button {
+      min-width: 41px;
+      min-height: 41px;
+      border: 1px solid rgba(255,255,255,.45);
+      border-radius: 14px;
+      background: rgba(25,39,57,.22);
+      color: white;
+      backdrop-filter: blur(7px);
+      cursor: pointer;
+      font-size: 17px;
+      transition: transform .18s ease, background .18s ease;
+    }
+    .icon-button:hover { transform: translateY(-2px); background: rgba(25,39,57,.4); }
+
+    .screen {
+      position: relative;
+      z-index: 1;
+      min-height: 570px;
+      padding: 18px clamp(18px, 5vw, 54px) 38px;
+      animation: enter .4s ease both;
+    }
+
+    .home-screen { display: flex; align-items: center; }
+    .home-card {
+      width: min(590px,100%);
+      margin: auto;
+      padding: clamp(25px,5vw,48px);
+      border: 1px solid rgba(255,255,255,.68);
+      border-radius: 30px;
+      background: linear-gradient(145deg,rgba(255,251,232,.96),rgba(255,239,202,.93));
+      box-shadow: 0 22px 50px rgba(40,52,61,.19);
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      color: #4a896f;
+      font-size: .74rem;
+      font-weight: 1000;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      color: #293650;
+      font-size: clamp(3rem,9vw,6.1rem);
+      font-weight: 1000;
+      letter-spacing: -.075em;
+      line-height: .9;
+      text-shadow: 0 4px 0 rgba(255,255,255,.65);
+    }
+    h1 span { display: block; margin-top: 6px; color: #ef7969; font-size: .67em; }
+    .home-copy {
+      max-width: 430px;
+      margin: 19px auto 0;
+      color: #647082;
+      font-size: clamp(1rem,2.4vw,1.14rem);
+      line-height: 1.55;
+    }
+    .main-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 25px;
+    }
+    .button {
+      min-height: 48px;
+      padding: 0 19px;
+      border: 0;
+      border-radius: 15px;
+      background: white;
+      box-shadow: 0 5px 0 rgba(25,40,58,.12);
+      color: #34425b;
+      cursor: pointer;
+      font-weight: 900;
+      transition: transform .16s ease, filter .16s ease, box-shadow .16s ease;
+    }
+    .button:hover { transform: translateY(-2px); filter: brightness(1.04); box-shadow: 0 8px 0 rgba(25,40,58,.11); }
+    .button:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(25,40,58,.12); }
+    .button.primary {
+      min-width: 170px;
+      min-height: 58px;
+      background: linear-gradient(110deg,#ff9a6d,#f36978);
+      box-shadow: 0 6px 0 #c94f61,0 12px 24px rgba(216,89,101,.26);
+      color: white;
+      font-size: 1.13rem;
+    }
+    .button.primary:hover { box-shadow: 0 8px 0 #c94f61,0 16px 27px rgba(216,89,101,.31); }
+    .button.soft { border: 1px solid rgba(62,76,93,.13); background: rgba(255,255,255,.8); }
+    .menu-progress { margin: 22px 0 0; color: #708071; font-size: .82rem; font-weight: 800; }
+    .mini-track, .progress-track { height: 11px; overflow: hidden; border-radius: 10px; background: rgba(52,69,88,.13); }
+    .mini-track { width: min(260px,100%); margin: 9px auto 0; }
+    .mini-fill, .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#ffcd5d,#ff8775); transition: width .4s ease; }
+
+    .heading-row {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 2px 0 18px;
+      color: white;
+      text-shadow: 0 2px 8px rgba(22,35,49,.28);
+    }
+    .heading-row h2 { margin: 0; font-size: clamp(2rem,5vw,3rem); letter-spacing: -.05em; }
+    .heading-row p { max-width: 330px; margin: 0; color: rgba(255,255,255,.9); line-height: 1.45; }
+    .level-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 11px; }
+    .level-card {
+      position: relative;
+      min-height: 235px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 15px 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.6);
+      border-radius: 20px;
+      background: linear-gradient(155deg,var(--card-a),var(--card-b));
+      box-shadow: 0 12px 24px rgba(24,36,49,.18),inset 0 1px rgba(255,255,255,.48);
+      color: white;
+      cursor: pointer;
+      text-align: left;
+      text-shadow: 0 2px 5px rgba(24,36,49,.22);
+      transition: transform .2s ease,filter .2s ease;
+    }
+    .level-card::after {
+      position: absolute;
+      right: -10px;
+      bottom: 30px;
+      content: attr(data-icon);
+      font-size: 72px;
+      line-height: 1;
+      filter: drop-shadow(0 8px 7px rgba(35,42,55,.18));
+      transition: transform .22s ease;
+    }
+    .level-card:hover:not(:disabled) { transform: translateY(-5px); filter: brightness(1.07); }
+    .level-card:hover:not(:disabled)::after { transform: rotate(7deg) scale(1.1); }
+    .level-card:disabled { cursor: not-allowed; filter: grayscale(.65); opacity: .64; }
+    .level-num { font-size: .7rem; font-weight: 1000; letter-spacing: .12em; }
+    .level-title { position: relative; z-index: 1; max-width: 115px; margin-top: auto; font-size: 1.04rem; font-weight: 1000; line-height: 1.05; }
+    .level-range { position: relative; z-index: 1; margin-top: 7px; font-size: .77rem; font-weight: 800; }
+    .level-status { position: absolute; z-index: 2; top: 9px; right: 10px; font-size: 16px; }
+    .level-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 17px; color: white; }
+    .level-footer p { margin: 0; font-size: .84rem; text-shadow: 0 1px 5px rgba(0,0,0,.24); }
+
+    .info-card {
+      width: min(560px,100%);
+      margin: 22px auto;
+      padding: clamp(24px,5vw,40px);
+      border: 1px solid rgba(255,255,255,.6);
+      border-radius: 25px;
+      background: rgba(255,249,230,.96);
+      box-shadow: 0 18px 45px rgba(25,37,51,.2);
+    }
+    .info-card h2 { margin: 0 0 8px; color: var(--ink); font-size: 2rem; }
+    .info-card > p { margin: 0 0 20px; color: #687485; line-height: 1.5; }
+    .info-list { display: grid; gap: 11px; margin: 18px 0 24px; padding: 0; list-style: none; }
+    .info-list li { display: flex; gap: 10px; align-items: flex-start; color: #536176; line-height: 1.45; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 14px 0; border-top: 1px solid rgba(51,66,87,.12); }
+    .setting-row strong,.setting-row span { display: block; }
+    .setting-row span { margin-top: 3px; color: #75808e; font-size: .83rem; }
+    .switch {
+      width: 52px;
+      height: 30px;
+      flex: 0 0 auto;
+      border: 0;
+      border-radius: 20px;
+      background: #bbc1c8;
+      cursor: pointer;
+      transition: background .2s ease;
+    }
+    .switch::after { display: block; width: 22px; height: 22px; margin-left: 4px; border-radius: 50%; background: white; box-shadow: 0 2px 5px rgba(0,0,0,.18); content: ""; transition: transform .2s ease; }
+    .switch[aria-checked="true"] { background: #58bb91; }
+    .switch[aria-checked="true"]::after { transform: translateX(22px); }
+
+    .game-screen { padding-top: 11px; }
+    .game-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: white;
+      text-shadow: 0 2px 7px rgba(16,26,40,.35);
+    }
+    .back-button { padding: 8px 0; border: 0; background: none; color: white; cursor: pointer; font-weight: 900; }
+    .level-badge { padding: 8px 12px; border: 1px solid rgba(255,255,255,.45); border-radius: 13px; background: rgba(24,40,58,.2); font-size: .78rem; font-weight: 900; backdrop-filter: blur(5px); }
+    .overall-progress { margin: 12px 2px 0; color: white; font-size: .72rem; font-weight: 1000; text-shadow: 0 1px 4px rgba(0,0,0,.25); }
+    .progress-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 5px; }
+    .progress-track { height: 10px; border: 1px solid rgba(255,255,255,.45); background: rgba(22,35,50,.2); }
+
+    .guess-card {
+      width: min(550px,100%);
+      margin: clamp(25px,6vh,52px) auto 0;
+      padding: clamp(22px,5vw,42px);
+      border: 1px solid rgba(255,255,255,.66);
+      border-radius: 27px;
+      background: linear-gradient(150deg,rgba(255,251,235,.96),rgba(255,241,208,.94));
+      box-shadow: 0 21px 48px rgba(33,47,63,.22);
+      text-align: center;
+      transition: transform .25s ease,background .25s ease;
+    }
+    .theme-icon { display: block; font-size: clamp(2.4rem,7vw,4rem); line-height: 1; filter: drop-shadow(0 4px 4px rgba(39,53,67,.12)); }
+    .guess-card h2 { margin: 12px 0 5px; color: #283650; font-size: clamp(1.7rem,5.5vw,2.5rem); letter-spacing: -.05em; }
+    .game-instruction { margin: 0; color: #6d7988; font-size: .98rem; }
+    .range-display { display: inline-block; margin-top: 11px; padding: 6px 12px; border-radius: 99px; background: rgba(87,110,133,.1); color: #536378; font-size: .8rem; font-weight: 900; }
+    .attempts-label { margin: 20px 0 8px; color: #6b7787; font-size: .75rem; font-weight: 1000; letter-spacing: .11em; text-transform: uppercase; }
+    .attempts-meter { display: flex; justify-content: center; gap: 7px; min-height: 16px; }
+    .attempt-pip { width: 28px; height: 11px; border-radius: 8px; background: #6abf91; box-shadow: 0 2px 0 rgba(26,79,56,.15); transition: background .2s ease,transform .2s ease; }
+    .attempt-pip.used { background: #d7dce0; transform: scale(.88); }
+    .theme-volcano .attempt-pip { background: #ff8a43; box-shadow: 0 0 9px rgba(255,95,34,.42); }
+    .theme-volcano .attempt-pip.used { background: #603e3a; box-shadow: none; }
+    .guess-form { display: flex; gap: 9px; max-width: 410px; margin: 21px auto 0; }
+    .guess-input {
+      width: 100%;
+      min-width: 0;
+      height: 56px;
+      padding: 0 15px;
+      border: 2px solid rgba(60,79,103,.15);
+      border-radius: 15px;
+      background: rgba(255,255,255,.86);
+      color: #26344c;
+      font-size: 1.15rem;
+      font-weight: 900;
+      text-align: center;
+      transition: border-color .2s ease,box-shadow .2s ease;
+    }
+    .guess-input:focus { border-color: #9a7df3; box-shadow: 0 0 0 4px rgba(154,125,243,.14); outline: none; }
+    .guess-input:disabled { opacity: .7; }
+    .guess-button { min-width: 114px; background: linear-gradient(110deg,#8b73ee,#bd71ed); box-shadow: 0 5px 0 #7655ce; color: white; font-size: 1rem; }
+    .guess-button:hover { box-shadow: 0 7px 0 #7655ce; }
+    .guess-message { min-height: 31px; margin: 17px 0 0; color: #58667a; font-size: 1rem; font-weight: 900; }
+    .guess-message.good { color: #25885b; }
+    .guess-message.bad { color: #d65b57; }
+    .guess-message.warning { color: #a64e37; }
+    .game-bottom { display: flex; justify-content: center; gap: 10px; margin-top: 15px; }
+    .game-bottom .button { min-height: 42px; font-size: .85rem; }
+
+    .game-content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(300px, .75fr);
+      align-items: start;
+      gap: 18px;
+      margin-top: 20px;
+    }
+    .game-content-grid .guess-card {
+      width: 100%;
+      margin: 0;
+    }
+    .number-panel {
+      min-width: 0;
+      padding: 18px;
+      border: 1px solid rgba(255,255,255,.7);
+      border-radius: 24px;
+      background: linear-gradient(150deg,rgba(255,251,235,.96),rgba(255,241,208,.94));
+      box-shadow: 0 18px 40px rgba(33,47,63,.18);
+      transition: border-color .3s ease, box-shadow .3s ease;
+    }
+    .number-panel h2 { margin: 0; color: #293650; font-size: 1.28rem; letter-spacing: -.035em; }
+    .panel-caption { margin: 5px 0 12px; color: #6d7988; font-size: .8rem; line-height: 1.4; }
+    .number-legend { display: flex; flex-wrap: wrap; gap: 7px 12px; margin: 0 0 12px; color: #5d6979; font-size: .72rem; font-weight: 800; }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-swatch { width: 11px; height: 11px; border: 1px solid rgba(44,59,76,.12); border-radius: 4px; background: #ffe27b; }
+    .legend-swatch.guessed { background: #f27b78; }
+    .legend-swatch.excluded { background: #d7dce1; }
+    .legend-swatch.correct { background: #61c58b; }
+    .number-grid {
+      display: grid;
+      grid-template-columns: repeat(5,minmax(0,1fr));
+      gap: 6px;
+      max-height: 380px;
+      padding: 3px 4px 3px 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-color: rgba(67,94,115,.42) rgba(74,94,111,.1);
+      scrollbar-width: thin;
+    }
+    .number-cell {
+      min-width: 0;
+      min-height: 43px;
+      padding: 3px;
+      border: 1px solid rgba(84,101,119,.15);
+      border-radius: 10px;
+      background: #ffe27b;
+      box-shadow: 0 2px 0 rgba(79,78,43,.12);
+      color: #39445a;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 1000;
+      transition: transform .16s ease,background .22s ease,color .22s ease,opacity .22s ease,box-shadow .16s ease;
+    }
+    .number-cell:hover:not(:disabled) { z-index: 1; transform: translateY(-2px) scale(1.05); box-shadow: 0 4px 9px rgba(48,57,72,.19); }
+    .number-cell:disabled { cursor: default; }
+    .number-cell.guessed { background: #f27b78; color: white; }
+    .number-cell.excluded { background: #d7dce1; color: #8a929b; opacity: .8; }
+    .number-cell.correct { background: #61c58b; color: white; box-shadow: 0 0 0 3px rgba(97,197,139,.25),0 3px 8px rgba(37,112,71,.2); animation: correct-pop .48s cubic-bezier(.2,1.7,.4,1) both; }
+    .number-panel.theme-underwater { border-color: rgba(65,190,218,.75); background: linear-gradient(150deg,rgba(239,253,255,.97),rgba(215,246,250,.95)); }
+    .number-panel.theme-volcano { border-color: rgba(238,132,83,.75); background: linear-gradient(150deg,rgba(255,248,232,.97),rgba(255,228,205,.95)); }
+    .number-panel.theme-frozen { border-color: rgba(139,190,232,.85); background: linear-gradient(150deg,rgba(248,253,255,.97),rgba(224,242,255,.95)); }
+    .number-panel.theme-galaxy { border-color: rgba(162,137,239,.8); background: linear-gradient(150deg,rgba(248,244,255,.97),rgba(231,222,255,.95)); }
+
+    .theme-forest .scene-sky { background: radial-gradient(ellipse at 76% 18%,rgba(255,255,188,.95),transparent 16%),linear-gradient(180deg,#b6f0df,#d8f5c2 62%,#83c88e); }
+    .theme-forest .landscape { background: linear-gradient(180deg,#82ca78,#37875e); }
+    .theme-underwater .scene-sky { background: radial-gradient(ellipse at 70% 12%,rgba(185,255,250,.45),transparent 25%),linear-gradient(180deg,#63d9e8,#379cce 55%,#17638e); }
+    .theme-underwater .landscape { background: linear-gradient(180deg,#32a8a6,#146786); }
+    .theme-underwater .floating-decor { animation-name: bubble-rise; }
+    .theme-volcano .scene-sky { background: radial-gradient(ellipse at 70% 14%,rgba(255,183,95,.5),transparent 23%),linear-gradient(180deg,#ffae73,#e67462 54%,#70495a); }
+    .theme-volcano .landscape { background: linear-gradient(180deg,#793f4b,#352c42); }
+    .theme-volcano .guess-card { border-color: rgba(255,141,74,.68); }
+    .theme-frozen .scene-sky { background: radial-gradient(ellipse at 72% 15%,rgba(255,255,255,.98),transparent 18%),linear-gradient(180deg,#d8f5ff,#a6d2f3 54%,#718fcb); }
+    .theme-frozen .landscape { background: linear-gradient(180deg,#bfe9fa,#799bd0); }
+    .theme-frozen .floating-decor { animation-name: snow-fall; }
+    .theme-galaxy .scene-sky { background: radial-gradient(circle at 75% 21%,rgba(255,196,123,.72),transparent 14%),radial-gradient(circle at 28% 32%,rgba(178,124,255,.5),transparent 24%),linear-gradient(180deg,#30265d,#24254f 56%,#171c43); }
+    .theme-galaxy .landscape { background: linear-gradient(180deg,#473f86,#272b62); }
+    .theme-galaxy .guess-card { border-color: rgba(180,150,255,.75); }
+    .theme-frozen .guess-card.ice-shake { animation: ice-shake .38s ease; }
+    .theme-volcano .guess-card.lava-shake { animation: lava-shake .38s ease; }
+
+    .effect-layer { position: fixed; z-index: 12; inset: 0; overflow: hidden; pointer-events: none; }
+    .effect-piece { position: absolute; top: -30px; left: var(--x); width: var(--w); height: var(--h); border-radius: var(--radius); background: var(--color); animation: fall var(--duration) linear var(--delay) forwards; }
+    .effect-piece.bubble { border: 2px solid rgba(255,255,255,.72); background: rgba(152,242,255,.24); box-shadow: inset 3px 3px 5px rgba(255,255,255,.5); }
+    .effect-piece.space { border-radius: 50%; box-shadow: 0 0 13px var(--color); }
+
+    .dialog-backdrop {
+      position: absolute;
+      z-index: 10;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(22,35,50,.47);
+      backdrop-filter: blur(7px);
+      animation: enter .25s ease both;
+    }
+    .dialog {
+      width: min(430px,100%);
+      padding: clamp(25px,5vw,39px);
+      border: 1px solid rgba(255,255,255,.72);
+      border-radius: 27px;
+      background: linear-gradient(145deg,#fff9e8,#ffeac6);
+      box-shadow: 0 24px 60px rgba(19,27,42,.35);
+      color: #29364d;
+      text-align: center;
+    }
+    .dialog-icon { margin-bottom: 5px; font-size: 48px; }
+    .dialog h2 { margin: 0 0 8px; font-size: clamp(1.9rem,6vw,2.55rem); letter-spacing: -.05em; }
+    .dialog p { margin: 0 auto 20px; color: #6b7783; line-height: 1.5; }
+    .dialog-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .toast { position: absolute; z-index: 8; top: 25%; left: 50%; padding: 10px 15px; border-radius: 13px; background: rgba(33,48,64,.78); color: white; font-size: .83rem; font-weight: 900; opacity: 0; pointer-events: none; transform: translate(-50%,-6px); transition: opacity .2s ease,transform .2s ease; }
+    .toast.show { opacity: 1; transform: translate(-50%,0); }
+
+    @keyframes enter { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes bob { 50% { transform: translateY(-11px) rotate(5deg); } }
+    @keyframes bubble-rise { 50% { transform: translateY(-18px) scale(1.08); } to { transform: translateY(-30px); opacity: .22; } }
+    @keyframes snow-fall { to { transform: translateY(55px) rotate(18deg); } }
+    @keyframes fall { to { transform: translate3d(var(--drift),110vh,0) rotate(700deg); opacity: 0; } }
+    @keyframes ice-shake { 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
+    @keyframes lava-shake { 25%,75% { transform: translateY(-5px) rotate(-1deg); } 50% { transform: translateY(3px) rotate(1deg); } }
+    @keyframes correct-pop { from { transform: scale(.65); } 75% { transform: scale(1.16); } to { transform: scale(1); } }
+
+    @media (max-width: 760px) {
+      body { display: block; padding: 0; }
+      .app { width: 100%; }
+      .game-shell { min-height: 100svh; border: 0; border-radius: 0; }
+      .screen { min-height: calc(100svh - 68px); padding-top: 10px; }
+      .home-screen { align-items: center; }
+      .home-card { margin: auto; }
+      .level-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .level-card { min-height: 164px; }
+      .level-card:last-child { grid-column: span 2; min-height: 140px; }
+      .heading-row { align-items: flex-start; flex-direction: column; gap: 5px; }
+      .heading-row p { font-size: .91rem; }
+      .topbar { padding: 12px 15px; }
+      .guess-card { margin-top: clamp(25px,7vh,65px); }
+      .game-content-grid { grid-template-columns: minmax(0,1fr); gap: 15px; margin-top: 17px; }
+      .game-content-grid .guess-card { margin-top: 0; }
+      .number-panel { padding: 16px; }
+      .number-grid { grid-template-columns: repeat(8,minmax(0,1fr)); max-height: 300px; }
+      .number-cell { min-height: 40px; }
+    }
+    @media (max-width: 430px) {
+      .home-card { padding: 25px 20px; }
+      .main-buttons { gap: 8px; }
+      .button { padding: 0 15px; }
+      .level-grid { gap: 9px; }
+      .level-card { min-height: 148px; padding: 13px 10px; }
+      .level-card::after { right: -10px; font-size: 61px; }
+      .guess-form { gap: 7px; }
+      .guess-button { min-width: 94px; padding: 0 12px; }
+      .attempt-pip { width: 24px; }
+      .guess-card { padding: 23px 17px; }
+      .number-grid { grid-template-columns: repeat(6,minmax(0,1fr)); max-height: 280px; gap: 5px; }
+      .number-cell { min-height: 39px; font-size: .94rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="effect-layer" id="effects" aria-hidden="true"></div>
+  <main class="app">
+    <div class="game-shell" id="gameShell">
+      <div class="scene-sky" aria-hidden="true"><div class="landscape"></div></div>
+      <span class="floating-decor decor-a" id="decorA" aria-hidden="true">🌳</span>
+      <span class="floating-decor decor-b" id="decorB" aria-hidden="true">🦋</span>
+      <span class="floating-decor decor-c" id="decorC" aria-hidden="true">🌼</span>
+      <span class="floating-decor decor-d" id="decorD" aria-hidden="true">🌱</span>
+
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span> Number Quest</div>
+        <div class="top-actions">
+          <button class="icon-button" id="musicButton" type="button" aria-label="Toggle sounds" title="Toggle sounds">♫</button>
+          <button class="icon-button" id="topSettings" type="button" aria-label="Settings" title="Settings">⚙</button>
+        </div>
+      </header>
+
+      <section class="screen home-screen" id="homeScreen" aria-labelledby="homeTitle">
+        <div class="home-card">
+          <div class="eyebrow">✧ Five worlds. One clever explorer. ✧</div>
+          <h1 id="homeTitle">NUMBER<span>QUEST!</span></h1>
+          <p class="home-copy">Guess the secret number, explore magical worlds, and become the ultimate Number Master!</p>
+          <div class="main-buttons">
+            <button class="button primary" id="playButton" type="button">▶ &nbsp; Play</button>
+            <button class="button soft" id="howButton" type="button">❔ How to Play</button>
+            <button class="button soft" id="settingsButton" type="button">⚙ Settings</button>
+          </div>
+          <p class="menu-progress" id="menuProgress">World 1 of 5 is ready!</p>
+          <div class="mini-track" aria-label="Game progress"><div class="mini-fill" id="menuProgressFill"></div></div>
+        </div>
+      </section>
+
+      <section class="screen" id="levelsScreen" aria-labelledby="levelsTitle" hidden>
+        <div class="heading-row">
+          <h2 id="levelsTitle">Choose a world</h2>
+          <p>Win each round to unlock the next magical number mystery!</p>
+        </div>
+        <div class="level-grid" id="levelGrid"></div>
+        <div class="level-footer">
+          <button class="button soft" id="levelsBack" type="button">← Main menu</button>
+          <p id="levelNote">Your adventure is waiting ✨</p>
+        </div>
+      </section>
+
+      <section class="screen" id="howScreen" aria-labelledby="howTitle" hidden>
+        <div class="info-card">
+          <h2 id="howTitle">How to play</h2>
+          <p>A tiny number mystery in every world!</p>
+          <ul class="info-list">
+            <li><span>🎯</span><span>Choose an unlocked world and look at its number range.</span></li>
+            <li><span>🔢</span><span>Enter a whole number, then press <strong>Guess</strong> (or hit Enter).</span></li>
+            <li><span>⬆️</span><span>Use the “Too High!” and “Too Low!” clues to find the secret.</span></li>
+            <li><span>💛</span><span>Find it before you run out of guesses to unlock the next world.</span></li>
+            <li><span>🏆</span><span>Beat all five worlds to become NUMBER MASTER!</span></li>
+          </ul>
+          <button class="button primary" id="howBack" type="button">Got it!</button>
+        </div>
+      </section>
+
+      <section class="screen" id="settingsScreen" aria-labelledby="settingsTitle" hidden>
+        <div class="info-card">
+          <h2 id="settingsTitle">Settings</h2>
+          <p>Make your number quest comfy.</p>
+          <div class="setting-row">
+            <div><strong>Sound effects</strong><span>Cheerful guesses and level-up sounds</span></div>
+            <button class="switch" id="soundSwitch" type="button" role="switch" aria-checked="true" aria-label="Sound effects"></button>
+          </div>
+          <div class="setting-row">
+            <div><strong>Reduced motion</strong><span>Turn off extra floating effects</span></div>
+            <button class="switch" id="motionSwitch" type="button" role="switch" aria-checked="false" aria-label="Reduced motion"></button>
+          </div>
+          <button class="button primary" id="settingsBack" type="button" style="margin-top:20px">Back to game</button>
+        </div>
+      </section>
+
+      <section class="screen game-screen" id="gameScreen" aria-labelledby="gameTitle" hidden>
+        <div class="game-top">
+          <button class="back-button" id="gameBack" type="button">← Worlds</button>
+          <span class="level-badge" id="levelBadge">LEVEL 1 · VERY EASY</span>
+          <button class="back-button" id="gameSound" type="button" aria-label="Toggle sounds">♫</button>
+        </div>
+        <div class="overall-progress">
+          <div class="progress-head"><span>YOUR NUMBER QUEST</span><span id="progressLabel">1 / 5</span></div>
+          <div class="progress-track" role="progressbar" aria-label="Progress through all five levels" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+
+        <div class="game-content-grid">
+          <article class="guess-card" id="guessCard">
+            <span class="theme-icon" id="themeIcon" aria-hidden="true">🌳</span>
+            <h2 id="gameTitle">Magical Forest</h2>
+            <p class="game-instruction">I’m thinking of a number. Can you find it?</p>
+            <span class="range-display" id="rangeDisplay">Number range: 1–10</span>
+            <p class="attempts-label" id="attemptsLabel">Guesses remaining: 5</p>
+            <div class="attempts-meter" id="attemptsMeter" aria-label="Guesses remaining"></div>
+            <form class="guess-form" id="guessForm">
+              <label for="guessInput" hidden>Your number guess</label>
+              <input class="guess-input" id="guessInput" type="number" inputmode="numeric" min="1" max="10" step="1" placeholder="Your guess" required>
+              <button class="button guess-button" id="guessButton" type="submit">Guess!</button>
+            </form>
+            <p class="guess-message" id="guessMessage" role="status" aria-live="polite">Type a number and take a guess!</p>
+          </article>
+          <aside class="number-panel" id="numberPanel" aria-labelledby="numberPanelTitle">
+            <h2 id="numberPanelTitle">Number Panel</h2>
+            <p class="panel-caption" id="panelCaption">Tap any number to make a guess.</p>
+            <div class="number-legend" aria-label="Number color key">
+              <span class="legend-item"><span class="legend-swatch"></span>Possible</span>
+              <span class="legend-item"><span class="legend-swatch guessed"></span>Guessed</span>
+              <span class="legend-item"><span class="legend-swatch excluded"></span>Ruled out</span>
+              <span class="legend-item"><span class="legend-swatch correct"></span>Correct</span>
+            </div>
+            <div class="number-grid" id="numberGrid" role="group" aria-label="Possible guesses"></div>
+          </aside>
+        </div>
+        <div class="game-bottom">
+          <button class="button soft" id="retryButton" type="button">↻ Start this level over</button>
+        </div>
+      </section>
+
+      <section class="screen" id="resultScreen" aria-labelledby="resultTitle" hidden>
+        <div class="info-card" style="text-align:center">
+          <div id="resultIcon" class="theme-icon" aria-hidden="true">🎉</div>
+          <h2 id="resultTitle">You got it!</h2>
+          <p id="resultCopy">You solved the number mystery!</p>
+          <div class="main-buttons" id="resultActions"></div>
+        </div>
+      </section>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <script>
+    "use strict";
+
+    const LEVELS = [
+      { name:"Magical Forest", range:10, attempts:5, difficulty:"VERY EASY", theme:"forest", icon:"🌳", decor:["🌳","🦋","🌼","🌱"], colors:["#9bdd8c","#43895f"], sound:[523,659,784] },
+      { name:"Underwater Adventure", range:25, attempts:6, difficulty:"EASY", theme:"underwater", icon:"🌊", decor:["🐠","🪸","🫧","🐚"], colors:["#68c9e6","#19779e"], sound:[440,554,659] },
+      { name:"Volcano Challenge", range:50, attempts:6, difficulty:"MEDIUM", theme:"volcano", icon:"🌋", decor:["🌋","🔥","💎","🌑"], colors:["#f19a63","#743e4d"], sound:[392,494,587] },
+      { name:"Frozen Kingdom", range:100, attempts:7, difficulty:"HARD", theme:"frozen", icon:"❄️", decor:["🏰","❄️","⛄","💠"], colors:["#bce9fa","#728dcc"], sound:[587,698,880] },
+      { name:"Galaxy Mystery", range:500, attempts:8, difficulty:"EXPERT", theme:"galaxy", icon:"🚀", decor:["🪐","⭐","🌟","☄️"], colors:["#554a9d","#282858"], sound:[330,494,659] }
+    ];
+
+    const STORAGE_KEY = "number-quest-progress-v1";
+    const screenElements = {
+      home: document.getElementById("homeScreen"),
+      levels: document.getElementById("levelsScreen"),
+      how: document.getElementById("howScreen"),
+      settings: document.getElementById("settingsScreen"),
+      game: document.getElementById("gameScreen"),
+      result: document.getElementById("resultScreen")
+    };
+    const decorElements = ["decorA","decorB","decorC","decorD"].map((id)=>document.getElementById(id));
+    const soundSettings = { enabled:true, reducedMotion:false };
+    let progress = { unlocked:0, completed:[] };
+    let currentLevel = 0;
+    let secretNumber = 0;
+    let guessesLeft = 0;
+    let guessesMade = 0;
+    let guessedNumbers = new Map();
+    let lowestPossible = 1;
+    let highestPossible = 10;
+    let winningNumber = null;
+    let roundFinished = false;
+    let audioContext = null;
+    let toastTimer = 0;
+
+    function loadProgress() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && Number.isInteger(saved.unlocked) && saved.unlocked >= 0 && saved.unlocked < LEVELS.length) {
+          progress = {
+            unlocked:saved.unlocked,
+            completed:Array.isArray(saved.completed) ? saved.completed.filter((index)=>Number.isInteger(index)&&index>=0&&index<LEVELS.length) : []
+          };
+        }
+      } catch (error) {
+        console.info("Saved Number Quest progress was unavailable; starting a fresh adventure.",error);
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY,JSON.stringify(progress));
+      } catch (error) {
+        showToast("Progress will last for this visit.");
+      }
+      updateMenuProgress();
+    }
+
+    function updateMenuProgress() {
+      const completeCount=progress.completed.length;
+      document.getElementById("menuProgress").textContent=completeCount===LEVELS.length
+        ? "You’re a Number Master! 🏆"
+        : "World "+(progress.unlocked+1)+" of 5 is ready!";
+      document.getElementById("menuProgressFill").style.width=(completeCount/LEVELS.length*100)+"%";
+    }
+
+    function showScreen(name) {
+      Object.entries(screenElements).forEach(([key,screen])=>{screen.hidden=key!==name;});
+      const screen=screenElements[name];
+      screen.classList.remove("screen");
+      void screen.offsetWidth;
+      screen.classList.add("screen");
+      if(name==="levels")renderLevels();
+      if(name==="home")updateMenuProgress();
+    }
+
+    function renderLevels() {
+      const grid=document.getElementById("levelGrid");
+      grid.replaceChildren();
+      LEVELS.forEach((level,index)=>{
+        const unlocked=index<=progress.unlocked;
+        const card=document.createElement("button");
+        card.type="button";
+        card.className="level-card";
+        card.disabled=!unlocked;
+        card.style.setProperty("--card-a",level.colors[0]);
+        card.style.setProperty("--card-b",level.colors[1]);
+        card.dataset.icon=level.icon;
+        card.setAttribute("aria-label","Level "+(index+1)+": "+level.name+", numbers 1 to "+level.range+(unlocked?"":" (locked)"));
+        card.innerHTML='<span class="level-num">LEVEL '+(index+1)+'</span><span class="level-status" aria-hidden="true">'+(progress.completed.includes(index)?"✓":unlocked?"✦":"🔒")+'</span><span class="level-title">'+level.name+'</span><span class="level-range">1–'+level.range+' · '+level.attempts+' tries</span>';
+        card.addEventListener("click",()=>startLevel(index));
+        grid.appendChild(card);
+      });
+      document.getElementById("levelNote").textContent=progress.completed.length===LEVELS.length
+        ?"All five worlds complete. NUMBER MASTER! 🏆"
+        :"Complete Level "+(progress.unlocked+1)+" to unlock the next world.";
+    }
+
+    function setTheme(index) {
+      const level=LEVELS[index];
+      const shell=document.getElementById("gameShell");
+      shell.className="game-shell theme-"+level.theme;
+      decorElements.forEach((element,i)=>{element.textContent=level.decor[i];});
+    }
+
+    function startLevel(index) {
+      if(index>progress.unlocked)return;
+      currentLevel=index;
+      const level=LEVELS[index];
+      secretNumber=Math.floor(Math.random()*level.range)+1;
+      guessesLeft=level.attempts;
+      guessesMade=0;
+      guessedNumbers=new Map();
+      lowestPossible=1;
+      highestPossible=level.range;
+      winningNumber=null;
+      roundFinished=false;
+      setTheme(index);
+      document.getElementById("levelBadge").textContent="LEVEL "+(index+1)+" · "+level.difficulty;
+      document.getElementById("themeIcon").textContent=level.icon;
+      document.getElementById("gameTitle").textContent=level.name;
+      document.getElementById("rangeDisplay").textContent="Number range: 1–"+level.range;
+      const input=document.getElementById("guessInput");
+      input.min="1";
+      input.max=String(level.range);
+      input.value="";
+      input.disabled=false;
+      document.getElementById("guessButton").disabled=false;
+      document.getElementById("guessMessage").textContent="Type a number and take a guess!";
+      document.getElementById("guessMessage").className="guess-message";
+      document.getElementById("numberPanel").className="number-panel theme-"+level.theme;
+      document.getElementById("panelCaption").textContent="Tap any number to make a guess.";
+      renderNumberPanel();
+      updateAttempts();
+      updateGameProgress(0);
+      createAudio();
+      showScreen("game");
+      input.focus({preventScroll:true});
+    }
+
+    function renderNumberPanel() {
+      const grid=document.getElementById("numberGrid");
+      const range=LEVELS[currentLevel].range;
+      const fragment=document.createDocumentFragment();
+      for(let number=1;number<=range;number++){
+        const button=document.createElement("button");
+        button.type="button";
+        button.className="number-cell";
+        button.textContent=String(number);
+        button.dataset.number=String(number);
+        button.setAttribute("aria-label","Guess "+number);
+        if(winningNumber===number){
+          button.classList.add("correct");
+          button.disabled=true;
+          button.setAttribute("aria-label",number+", correct!");
+        }else if(guessedNumbers.has(number)){
+          button.classList.add("guessed");
+          button.disabled=true;
+          button.setAttribute("aria-label",number+", already guessed");
+        }else if(number<lowestPossible||number>highestPossible){
+          button.classList.add("excluded");
+          button.disabled=true;
+          button.setAttribute("aria-label",number+", ruled out by your hints");
+        }else{
+          button.addEventListener("click",()=>{
+            if(roundFinished)return;
+            const input=document.getElementById("guessInput");
+            input.value=String(number);
+            document.getElementById("guessForm").requestSubmit();
+          });
+        }
+        fragment.appendChild(button);
+      }
+      grid.replaceChildren(fragment);
+      const possibleCount=Math.max(0,highestPossible-lowestPossible+1);
+      document.getElementById("panelCaption").textContent=winningNumber!==null
+        ?"You found it! The correct number is green."
+        :possibleCount+" possible "+(possibleCount===1?"number":"numbers")+" left. Tap one to guess!";
+    }
+
+    function updateAttempts() {
+      const meter=document.getElementById("attemptsMeter");
+      meter.replaceChildren();
+      for(let i=0;i<LEVELS[currentLevel].attempts;i++){
+        const pip=document.createElement("span");
+        pip.className="attempt-pip"+(i>=guessesLeft?" used":"");
+        meter.appendChild(pip);
+      }
+      document.getElementById("attemptsLabel").textContent="Guesses remaining: "+guessesLeft;
+      meter.setAttribute("aria-label",guessesLeft+" guesses remaining");
+    }
+
+    function updateGameProgress(fraction) {
+      const percent=Math.max(0,Math.min(100,((currentLevel+fraction)/LEVELS.length)*100));
+      document.getElementById("progressFill").style.width=percent+"%";
+      const track=document.querySelector(".progress-track[role='progressbar']");
+      track.setAttribute("aria-valuenow",String(Math.round(percent)));
+      document.getElementById("progressLabel").textContent=(currentLevel+1)+" / 5";
+    }
+
+    function createAudio() {
+      if(audioContext||!soundSettings.enabled)return;
+      const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+      if(AudioContextClass)audioContext=new AudioContextClass();
+    }
+
+    function playTone(frequency,duration,type,volume) {
+      if(!soundSettings.enabled)return;
+      createAudio();
+      if(!audioContext)return;
+      if(audioContext.state==="suspended")audioContext.resume();
+      const oscillator=audioContext.createOscillator();
+      const gain=audioContext.createGain();
+      oscillator.type=type||"sine";
+      oscillator.frequency.value=frequency;
+      gain.gain.setValueAtTime(volume||.045,audioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+duration);
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+      oscillator.start();
+      oscillator.stop(audioContext.currentTime+duration);
+    }
+
+    function playWinSound() {
+      const notes=LEVELS[currentLevel].sound;
+      notes.forEach((frequency,index)=>window.setTimeout(()=>playTone(frequency,.32,"sine",.055),index*105));
+    }
+
+    function playWrongSound() {
+      const offset=currentLevel*28;
+      playTone(235+offset,.18,"triangle",.035);
+      window.setTimeout(()=>playTone(185+offset,.17,"triangle",.03),90);
+    }
+
+    function checkGuess(event) {
+      event.preventDefault();
+      if(roundFinished)return;
+      const input=document.getElementById("guessInput");
+      const value=Number(input.value);
+      const level=LEVELS[currentLevel];
+      const message=document.getElementById("guessMessage");
+      if(!Number.isInteger(value)||value<1||value>level.range){
+        message.textContent="Choose a whole number from 1 to "+level.range+".";
+        message.className="guess-message warning";
+        input.focus();
+        return;
+      }
+      if(guessedNumbers.has(value)){
+        message.textContent="You already tried "+value+". Pick a different number!";
+        message.className="guess-message warning";
+        input.value="";
+        input.focus();
+        return;
+      }
+      if(value<lowestPossible||value>highestPossible){
+        message.textContent="That number is ruled out by your clues. Pick a yellow number!";
+        message.className="guess-message warning";
+        input.value="";
+        input.focus();
+        return;
+      }
+
+      guessesMade++;
+      guessesLeft--;
+      if(value===secretNumber){
+        guessedNumbers.set(value,"correct");
+        winningNumber=value;
+      }else if(value>secretNumber){
+        guessedNumbers.set(value,"high");
+        highestPossible=Math.min(highestPossible,value-1);
+      }else{
+        guessedNumbers.set(value,"low");
+        lowestPossible=Math.max(lowestPossible,value+1);
+      }
+      renderNumberPanel();
+      updateAttempts();
+      updateGameProgress(guessesMade/level.attempts);
+      if(value===secretNumber){
+        roundFinished=true;
+        input.disabled=true;
+        document.getElementById("guessButton").disabled=true;
+        message.textContent="🎉 That’s it! The secret number was "+secretNumber+"!";
+        message.className="guess-message good";
+        updateGameProgress(1);
+        playWinSound();
+        celebrate(currentLevel);
+        completeLevel();
+        return;
+      }
+
+      playWrongSound();
+      message.textContent=value>secretNumber?"⬇️ Too High! Try a smaller number.":"⬆️ Too Low! Try a bigger number.";
+      message.className="guess-message bad";
+      const card=document.getElementById("guessCard");
+      const animation=currentLevel===2?"lava-shake":currentLevel===3?"ice-shake":"";
+      if(animation){
+        card.classList.remove(animation);
+        void card.offsetWidth;
+        card.classList.add(animation);
+      }
+      if(currentLevel===3)spawnEffects("snow",12);
+      input.value="";
+
+      if(guessesLeft<=0){
+        roundFinished=true;
+        input.disabled=true;
+        document.getElementById("guessButton").disabled=true;
+        message.textContent="Out of guesses! The secret number stays a mystery—try again!";
+        message.className="guess-message warning";
+        showResult(false);
+      }else{
+        input.focus();
+      }
+    }
+
+    function completeLevel() {
+      if(!progress.completed.includes(currentLevel))progress.completed.push(currentLevel);
+      progress.unlocked=Math.max(progress.unlocked,Math.min(LEVELS.length-1,currentLevel+1));
+      saveProgress();
+      window.setTimeout(()=>showResult(true),650);
+    }
+
+    function showResult(won) {
+      const level=LEVELS[currentLevel];
+      const icon=document.getElementById("resultIcon");
+      const title=document.getElementById("resultTitle");
+      const copy=document.getElementById("resultCopy");
+      const actions=document.getElementById("resultActions");
+      actions.replaceChildren();
+
+      if(!won){
+        icon.textContent="💫";
+        title.textContent="So close!";
+        copy.textContent="You ran out of guesses, but your next round gets a brand-new number. Give this level another try!";
+        addResultButton(actions,"Try again",true,()=>startLevel(currentLevel));
+        addResultButton(actions,"World map",false,()=>showScreen("levels"));
+      }else if(currentLevel===LEVELS.length-1){
+        icon.textContent="🏆";
+        title.textContent="NUMBER MASTER!";
+        copy.textContent="You solved all five mysteries! The whole galaxy is cheering for you!";
+        addResultButton(actions,"Play again",true,()=>startLevel(0));
+        addResultButton(actions,"Main menu",false,()=>showScreen("home"));
+      }else{
+        icon.textContent=currentLevel===1?"🫧":currentLevel===2?"🌋":level.icon;
+        title.textContent="Level "+(currentLevel+1)+" complete!";
+        copy.textContent="Brilliant guessing! You cracked "+level.name+" in "+guessesMade+(guessesMade===1?" guess.":" guesses.")+" The next world is unlocked!";
+        addResultButton(actions,"Next level →",true,()=>startLevel(currentLevel+1));
+        addResultButton(actions,"World map",false,()=>showScreen("levels"));
+      }
+      showScreen("result");
+    }
+
+    function addResultButton(container,label,primary,action) {
+      const button=document.createElement("button");
+      button.type="button";
+      button.className="button"+(primary?" primary":" soft");
+      button.textContent=label;
+      button.addEventListener("click",action);
+      container.appendChild(button);
+    }
+
+    function celebrate(index) {
+      if(soundSettings.reducedMotion)return;
+      const kind=index===1?"bubble":index===4?"space":"confetti";
+      spawnEffects(kind,index===4?68:46);
+    }
+
+    function spawnEffects(kind,count) {
+      if(soundSettings.reducedMotion)return;
+      const layer=document.getElementById("effects");
+      const colors=kind==="space"?["#a9a0ff","#7ce9ff","#ffe17f","#f993e4"]:["#ff687e","#ffd469","#6fe4ba","#7ed8ff","#b394ff"];
+      for(let i=0;i<count;i++){
+        const piece=document.createElement("span");
+        piece.className="effect-piece"+(kind==="bubble"?" bubble":kind==="space"?" space":"");
+        piece.style.setProperty("--x",Math.random()*100+"vw");
+        const size=kind==="bubble"?8+Math.random()*17:6+Math.random()*9;
+        piece.style.setProperty("--w",size+"px");
+        piece.style.setProperty("--h",kind==="confetti"?size*1.6+"px":size+"px");
+        piece.style.setProperty("--radius",kind==="confetti"?"2px":"50%");
+        piece.style.setProperty("--color",kind==="bubble"?"rgba(166,246,255,.28)":colors[Math.floor(Math.random()*colors.length)]);
+        piece.style.setProperty("--duration",(2+Math.random()*2)+"s");
+        piece.style.setProperty("--delay",Math.random()*.7+"s");
+        piece.style.setProperty("--drift",(Math.random()*180-90)+"px");
+        layer.appendChild(piece);
+        window.setTimeout(()=>piece.remove(),5000);
+      }
+    }
+
+    function showToast(text) {
+      const toast=document.getElementById("toast");
+      toast.textContent=text;
+      toast.classList.add("show");
+      window.clearTimeout(toastTimer);
+      toastTimer=window.setTimeout(()=>toast.classList.remove("show"),1700);
+    }
+
+    function toggleSound() {
+      soundSettings.enabled=!soundSettings.enabled;
+      const label=soundSettings.enabled?"♫":"♪";
+      document.getElementById("musicButton").textContent=label;
+      document.getElementById("gameSound").textContent=label;
+      document.getElementById("soundSwitch").setAttribute("aria-checked",String(soundSettings.enabled));
+      if(soundSettings.enabled)createAudio();
+    }
+
+    function toggleReducedMotion() {
+      soundSettings.reducedMotion=!soundSettings.reducedMotion;
+      document.getElementById("motionSwitch").setAttribute("aria-checked",String(soundSettings.reducedMotion));
+    }
+
+    document.getElementById("playButton").addEventListener("click",()=>showScreen("levels"));
+    document.getElementById("levelsBack").addEventListener("click",()=>showScreen("home"));
+    document.getElementById("howButton").addEventListener("click",()=>showScreen("how"));
+    document.getElementById("howBack").addEventListener("click",()=>showScreen("home"));
+    document.getElementById("settingsButton").addEventListener("click",()=>showScreen("settings"));
+    document.getElementById("topSettings").addEventListener("click",()=>showScreen("settings"));
+    document.getElementById("settingsBack").addEventListener("click",()=>showScreen("home"));
+    document.getElementById("gameBack").addEventListener("click",()=>showScreen("levels"));
+    document.getElementById("retryButton").addEventListener("click",()=>startLevel(currentLevel));
+    document.getElementById("guessForm").addEventListener("submit",checkGuess);
+    document.getElementById("musicButton").addEventListener("click",toggleSound);
+    document.getElementById("gameSound").addEventListener("click",toggleSound);
+    document.getElementById("soundSwitch").addEventListener("click",toggleSound);
+    document.getElementById("motionSwitch").addEventListener("click",toggleReducedMotion);
+
+    loadProgress();
+    updateMenuProgress();
+  </script>
+</body>
+</html>
