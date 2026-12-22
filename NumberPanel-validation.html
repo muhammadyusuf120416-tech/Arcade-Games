@@ -803,6 +803,8 @@
             <option value="normal" selected>Medium</option>
             <option value="hard">Hard</option>
           </select>
+          <label for="arcadeLevelSelect" style="color:white;font-weight:900">Level</label>
+          <select class="arcade-difficulty" id="arcadeLevelSelect" aria-label="Game level"></select>
           <button class="button primary" id="arcadeStartButton" type="button">▶ Start</button>
           <button class="button soft" id="arcadePauseButton" type="button" hidden>Ⅱ Pause</button>
           <button class="button soft" id="arcadeResumeButton" type="button" hidden>▶ Resume</button>
@@ -871,6 +873,57 @@
       { id:"rhythm", title:"Rhythm Reactor", icon:"🎵", difficulty:"medium", name:"Medium", description:"Hit falling beats in time and charge the reactor.", colors:["#ec76a8","#7348c1"] },
       { id:"whack", title:"Whack-a-Mole", icon:"🐹", difficulty:"easy", name:"Easy", description:"Tap the pop-up moles and reach the target score.", colors:["#9acb68","#4a9467"] }
     ];
+    const NEW_ARCADE_GAME_DATA = [
+      ["coinflip","Coin Flip","🪙","puzzle","easy","Coin Flip"],["soccerkick","Soccer Penalty Kick","⚽","sports","medium","Soccer Penalty Kick"],["alieninvasion","Alien Invasion","🛸","action","medium","Alien Invasion"],
+      ["numbermatch","Number Match","🔢","puzzle","easy","Number Match"],["colorguess","Color Guess","🎨","puzzle","easy","Color Guess"],
+      ["simplepuzzle","Simple Puzzle","🧩","puzzle","easy","Simple Puzzle"],["targetclick","Target Click","🎯","arcade","easy","Target Click"],
+      ["connectfour","Connect Four","🔴","puzzle","medium","Connect Four"],["higherlower","Higher or Lower","🃏","puzzle","easy","Higher or Lower"],
+      ["hiddenobject","Find the Hidden Object","🔍","puzzle","medium","Find the Hidden Object"],["difference","Spot the Difference","🧠","puzzle","medium","Spot the Difference"],
+      ["paintnumbers","Paint by Numbers","🎨","puzzle","medium","Paint by Numbers"],["alphabet","Alphabet Challenge","🔤","puzzle","easy","Alphabet Challenge"],
+      ["pattern","Pattern Match","🧩","puzzle","medium","Pattern Match"],
+      ["pong2","Pong","🏓","sports","easy","Pong"],["flappy2","Flappy Bird Style","🐦","action","medium","Flappy Bird Style"],
+      ["shooter","Space Shooter","🚀","action","medium","Space Shooter"],["bee","Bee Dodge","🐝","action","medium","Bee Dodge"],
+      ["parachute","Parachute Landing","🪂","arcade","medium","Parachute Landing"],["bowling","Bowling","🎳","sports","medium","Bowling"],
+      ["airhockey","Air Hockey","🏒","sports","medium","Air Hockey"],["disc","Flying Disc","🥏","sports","easy","Flying Disc"],
+      ["penguin","Penguin Slide","🐧","action","easy","Penguin Slide"],["helicopter","Helicopter Escape","🚁","action","medium","Helicopter Escape"],
+      ["sudoku","Sudoku","🔢","puzzle","medium","Sudoku"],["wordsearch","Word Search","🔤","puzzle","medium","Word Search"],
+      ["hangman","Hangman","🔠","puzzle","medium","Hangman"],["2048","2048","🔢","puzzle","medium","2048"],
+      ["block","Block Puzzle","🧱","puzzle","medium","Block Puzzle"],["connectdots","Connect the Dots","🔗","puzzle","easy","Connect the Dots"],
+      ["logic","Logic Puzzle","🧠","puzzle","challenging","Logic Puzzle"],["colorsort","Color Sort","🎨","puzzle","medium","Color Sort"],
+      ["watersort","Water Sort","💧","puzzle","medium","Water Sort"],["math","Math Challenge","🔢","puzzle","medium","Math Challenge"],
+      ["code","Code Breaker","🔐","puzzle","challenging","Code Breaker"],["jigsaw","Jigsaw Puzzle","🧩","puzzle","medium","Jigsaw Puzzle"],
+      ["rotatetiles","Rotate the Tiles","🔄","puzzle","medium","Rotate the Tiles"],["lights","Lights Out","💡","puzzle","challenging","Lights Out"],
+      ["shape","Shape Match","🔺","puzzle","easy","Shape Match"],["path","Path Finder","🧭","puzzle","medium","Path Finder"],
+      ["treasure2","Treasure Hunt","🏝️","adventure","medium","Treasure Hunt"],["castle","Castle Escape","🏰","adventure","medium","Castle Escape"],
+      ["dragon","Dragon Adventure","🐉","adventure","medium","Dragon Adventure"],["rocket","Rocket Landing","🚀","adventure","medium","Rocket Landing"],
+      ["jungle","Jungle Jump","🐒","action","medium","Jungle Jump"],["mountainclimb","Mountain Climber","🏔️","action","challenging","Mountain Climber"],
+      ["pirate","Pirate Adventure","🏴‍☠️","adventure","medium","Pirate Adventure"],["forest","Forest Runner","🦊","action","medium","Forest Runner"],
+      ["lava","Lava Escape","🌋","action","challenging","Lava Escape"],["turtlerace","Turtle Race","🐢","sports","easy","Turtle Race"],
+      ["ocean","Ocean Explorer","🐙","adventure","medium","Ocean Explorer"],["alienplanet","Alien Planet Explorer","👽","adventure","challenging","Alien Planet Explorer"],
+      ["butterfly","Butterfly Collector","🦋","arcade","easy","Butterfly Collector"],["cat","Cat Adventure","🐱","adventure","easy","Cat Adventure"],
+      ["puppy","Puppy Rescue","🐶","adventure","easy","Puppy Rescue"],["dinoadventure","Dinosaur Adventure","🦕","adventure","medium","Dinosaur Adventure"],
+      ["desert","Desert Explorer","🏜️","adventure","medium","Desert Explorer"],["icecave","Ice Cave Escape","❄️","adventure","challenging","Ice Cave Escape"],
+      ["rainbow","Rainbow Platformer","🌈","action","medium","Rainbow Platformer"],
+      ["runner","Endless Runner","🏃","action","medium","Endless Runner"],["precision","Precision Aim","🎯","arcade","easy","Precision Aim"],
+      ["typing","Speed Typing","⚡","challenge","medium","Speed Typing"],["brain","Brain Training","🧠","puzzle","medium","Brain Training"],
+      ["trivia","Trivia Challenge","🏆","puzzle","easy","Trivia Challenge"],["fastmath","Fast Math","🔢","puzzle","easy","Fast Math"],
+      ["obstacle","Obstacle Race","🏁","action","medium","Obstacle Race"],["ladder","Ladder Climb","🪜","action","medium","Ladder Climb"],
+      ["walldodge","Wall Dodge","🧱","action","challenging","Wall Dodge"],["gravity","Gravity Switch","🌀","action","challenging","Gravity Switch"],
+      ["planethopper","Planet Hopper","🪐","arcade","medium","Planet Hopper"],["traffic","Traffic Control","🚦","strategy","medium","Traffic Control"],
+      ["parking","Parking Challenge","🚗","strategy","medium","Parking Challenge"],["bridge","Bridge Builder","🏗️","strategy","challenging","Bridge Builder"],
+      ["magnet","Magnet Puzzle","🧲","puzzle","challenging","Magnet Puzzle"],["boss","Ultimate Boss Challenge","👑","action","challenging","Ultimate Boss Challenge"]
+    ];
+    const existingTitles=new Set(ARCADE_GAMES.map((game)=>game.title.toLowerCase().replace(/[^a-z0-9]/g,"")));
+    for(const [id,title,icon,category,difficulty,description] of NEW_ARCADE_GAME_DATA){
+      const normalized=title.toLowerCase().replace(/[^a-z0-9]/g,"");
+      if(existingTitles.has(normalized))continue;
+      const palette={
+        puzzle:["#75d7ed","#6578d7"],arcade:["#ed7777","#a74264"],action:["#65b6e8","#4269ae"],
+        adventure:["#efc16d","#a56d43"],sports:["#64c58b","#348060"],strategy:["#d8ad6c","#a45555"],challenge:["#ec76a8","#7348c1"]
+      }[category];
+      ARCADE_GAMES.push({id,title,icon,difficulty,name:difficulty[0].toUpperCase()+difficulty.slice(1),description:"Play "+title+"; score points, react quickly, and beat your high score.",colors:palette});
+      existingTitles.add(normalized);
+    }
     const ARCADE_CATEGORY_MEMBERS = {
       action:new Set(["balloon","racing","dino","space","flappy","zombie","parkour","alien","snake","rescue","mountain"]),
       adventure:new Set(["frog","fishing","ice","treasure"]),
@@ -879,6 +932,11 @@
       strategy:new Set(["coins","tower"]),
       arcade:new Set(["breaker","fruit","aim","bubble","pinball","rhythm","whack"])
     };
+    for(const [id,title,icon,category,difficulty,description] of NEW_ARCADE_GAME_DATA){
+      if(!ARCADE_GAMES.some((game)=>game.id===id))continue;
+      if(!ARCADE_CATEGORY_MEMBERS[category])ARCADE_CATEGORY_MEMBERS.challenge=new Set();
+      ARCADE_CATEGORY_MEMBERS[category].add(id);
+    }
     const MATCH_COLORS = [
       {name:"Red",value:"#ed5b63"},{name:"Blue",value:"#438bd1"},{name:"Green",value:"#43ae79"},
       {name:"Yellow",value:"#f1c94e"},{name:"Purple",value:"#986ad8"},{name:"Orange",value:"#ee8b42"}
@@ -915,6 +973,7 @@
     let arcadeFavorites = loadArcadeFavorites();
     let currentArcadeGame = "";
     let arcadeDifficulty = "normal";
+    let arcadeLevel = 1;
     let arcadeScore = 0;
     let arcadeHighScore = 0;
     let arcadeMuted = false;
@@ -971,6 +1030,39 @@
       }
     }
 
+    function loadArcadeLevel(gameId) {
+      try {
+        const level=Number(localStorage.getItem("arcade-level-"+gameId)||1);
+        return Number.isInteger(level)?Math.max(1,Math.min(100,level)):1;
+      } catch(error) {
+        console.info("Saved arcade level was unavailable.",error);
+        return 1;
+      }
+    }
+
+    function saveArcadeLevel(gameId,level) {
+      try {
+        localStorage.setItem("arcade-level-"+gameId,String(level));
+      } catch(error) {
+        console.info("Arcade level could not be saved.",error);
+        showToast("Level progress will last for this visit.");
+      }
+    }
+
+    function populateArcadeLevelSelect(gameId) {
+      const select=document.getElementById("arcadeLevelSelect");
+      select.replaceChildren();
+      arcadeLevel=loadArcadeLevel(gameId);
+      for(let level=1;level<=100;level++){
+        const option=document.createElement("option");
+        option.value=String(level);
+        option.textContent="Level "+level+(level<=arcadeLevel?" ✓":"");
+        option.disabled=level>arcadeLevel;
+        select.appendChild(option);
+      }
+      select.value=String(arcadeLevel);
+    }
+
     function loadArcadeFavorites() {
       try {
         const saved=JSON.parse(localStorage.getItem("arcade-favorites-v1")||"[]");
@@ -1020,7 +1112,7 @@
       score.className="arcade-card-score";
       score.textContent=game.id==="number-quest"
         ?"Progress: "+progress.completed.length+" / "+LEVELS.length+" worlds"
-        :"High score: "+loadArcadeHighScore(game.id);
+        :"Level "+loadArcadeLevel(game.id)+" / 100 • High score: "+loadArcadeHighScore(game.id);
       card.append(icon,title,description,score);
       const favorite=document.createElement("button");
       favorite.type="button";
@@ -1093,6 +1185,7 @@
       currentArcadeGame=gameId;
       arcadeDifficulty="normal";
       document.getElementById("arcadeDifficulty").value=arcadeDifficulty;
+      populateArcadeLevelSelect(gameId);
       arcadeHighScore=loadArcadeHighScore(gameId);
       arcadeScore=0;
       arcadeState=createArcadeState(gameId,arcadeDifficulty);
@@ -1214,12 +1307,12 @@
       const opponentStat=document.getElementById("arcadeOpponentStat");
       timerStat.hidden=!arcadeState||typeof arcadeState.remaining!=="number";
       livesStat.hidden=!arcadeState||typeof arcadeState.lives!=="number";
-      levelStat.hidden=!arcadeState||typeof arcadeState.level!=="number";
+      levelStat.hidden=!arcadeState;
       opponentStat.hidden=currentArcadeGame!=="pong"||!arcadeState;
       if(arcadeState){
         if(typeof arcadeState.remaining==="number")document.getElementById("arcadeTimer").textContent=String(Math.max(0,Math.ceil(arcadeState.remaining)));
         if(typeof arcadeState.lives==="number")document.getElementById("arcadeLives").textContent=String(arcadeState.lives);
-        if(typeof arcadeState.level==="number")document.getElementById("arcadeLevel").textContent=String(arcadeState.level);
+        document.getElementById("arcadeLevel").textContent=String(arcadeLevel);
         if(currentArcadeGame==="pong")document.getElementById("arcadeOpponent").textContent=String(arcadeState.computerScore);
       }
     }
@@ -1229,6 +1322,7 @@
       document.getElementById("arcadePauseButton").hidden=!arcadeRunning;
       document.getElementById("arcadeResumeButton").hidden=!arcadePaused;
       document.getElementById("arcadeDifficulty").disabled=arcadeRunning||arcadePaused;
+      document.getElementById("arcadeLevelSelect").disabled=arcadeRunning||arcadePaused;
     }
 
     function updateArcadeMuteButton() {
@@ -1251,7 +1345,9 @@
       arcadeFrame=0;
       if(arcadeState&&arcadeState.pressTimer)window.clearTimeout(arcadeState.pressTimer);
       arcadeDifficulty=document.getElementById("arcadeDifficulty").value;
+      arcadeLevel=Math.max(1,Math.min(100,Number(document.getElementById("arcadeLevelSelect").value)||1));
       arcadeState=createArcadeState(currentArcadeGame,arcadeDifficulty);
+      if(arcadeState&&typeof arcadeState==="object")arcadeState.level=arcadeLevel;
       arcadeScore=0;
       arcadeHighScore=loadArcadeHighScore(currentArcadeGame);
       arcadeRunning=true;
@@ -1315,6 +1411,14 @@
       if(arcadeState&&arcadeState.pressTimer)window.clearTimeout(arcadeState.pressTimer);
       arcadeKeys.clear();
       arcadeHeldControls.clear();
+      if(won&&currentArcadeGame){
+        if(arcadeLevel>=loadArcadeLevel(currentArcadeGame)){
+          const next=Math.min(100,arcadeLevel+1);
+          saveArcadeLevel(currentArcadeGame,next);
+          arcadeLevel=next;
+        }
+        populateArcadeLevelSelect(currentArcadeGame);
+      }
       showArcadeOverlay(won?"You win!":"Game over",message+" Final score: "+arcadeScore+".","↻ Play again");
       updateArcadeControls();
     }
@@ -1640,6 +1744,10 @@
         if(currentArcadeGame==="dino"){jumpDino();return;}
         if(currentArcadeGame==="flappy"){flapBird();return;}
         if(currentArcadeGame==="space"){shootSpace();return;}
+        if(!ARCADE_GAMES.find((game)=>game.id===currentArcadeGame&&["pong","breaker","frog","balloon","coins","color","fishing","dice","puzzle","fruit","racing","dino","space","basketball","penalty","flappy","zombie","archery","ice","treasure","parkour","alien","simon","mines","maze","snake","tower","rescue","aim","mountain","bubble","laser","pinball","rhythm","whack"].includes(game.id))){
+          hitGenericArcadeTarget(point);
+          return;
+        }
       }
       if(event.type==="pointerdown"&&currentArcadeGame==="frog"){
         event.preventDefault();
@@ -2147,7 +2255,8 @@
     }
 
     function createArcadeState(gameId,difficulty) {
-      const speed=difficulty==="easy"?.78:difficulty==="hard"?1.28:1;
+      const levelSpeed=1+Math.max(0,arcadeLevel-1)*.008;
+      const speed=(difficulty==="easy"?.78:difficulty==="hard"?1.28:1)*levelSpeed;
       if(gameId==="pong"){
         return {
           player:{x:45,y:211,w:16,h:118},
@@ -2467,15 +2576,24 @@
         player:{x:480,y:270,r:18},
         remaining:difficulty==="easy"?60:difficulty==="hard"?35:45,
         clock:0,
-        obstacles:[
-          {x:205,y:90,w:95,h:34},{x:405,y:190,w:150,h:32},{x:680,y:100,w:88,h:82},
-          {x:110,y:330,w:145,h:35},{x:400,y:390,w:82,h:80},{x:710,y:335,w:140,h:34}
-        ],
-        coins:[
-          {x:90,y:90,r:13,value:10},{x:480,y:90,r:13,value:10},{x:865,y:90,r:13,value:10},
-          {x:330,y:290,r:13,value:10},{x:610,y:250,r:13,value:10},{x:300,y:470,r:13,value:10},{x:850,y:465,r:13,value:10}
-        ],
+        level:1,
+        goal:difficulty==="easy"?15:difficulty==="hard"?30:20,
+        hits:0,
         moveSpeed:difficulty==="easy"?245:difficulty==="hard"?330:285,
+        obstacles:[],
+        coins:[],
+        targets:Array.from({length:difficulty==="easy"?5:difficulty==="hard"?9:7},(_,index)=>({
+          x:90+(index*137)%820,y:70+(index*83)%400,r:difficulty==="hard"?18:24,
+          dx:(Math.random()<.5?-1:1)*(35+index*7),dy:(Math.random()<.5?-1:1)*(28+index*5),
+          color:["#ffd166","#ef7b89","#76d7c4","#86a8e7","#b7a3ff"][index%5],
+          icon:["🎯","⭐","🔷","🟡","💎"][index%5]
+        })),
+        sequence:Array.from({length:5},()=>Math.floor(Math.random()*4)),
+        sequenceIndex:0,
+        memory:shuffleArcadeArray(Array.from({length:12},(_,index)=>index%6)),
+        revealed:new Set(),
+        matched:new Set(),
+        inputMode:"target",
         lastShownTime:difficulty==="easy"?60:difficulty==="hard"?35:45
       };
     }
@@ -4134,6 +4252,120 @@
         updateRhythmReactor(delta);
       }else if(currentArcadeGame==="whack"){
         updateWhackAMole(delta);
+      }else{
+        updateGenericArcade(delta);
+      }
+    }
+
+    function getGenericGameTitle() {
+      return (ARCADE_GAMES.find((game)=>game.id===currentArcadeGame)||{title:"Mini Challenge"}).title;
+    }
+
+    function getGenericMode() {
+      const title=getGenericGameTitle().toLowerCase();
+      if(/memory|difference|pattern|sort|match|paint|jigsaw|puzzle|sudoku|word|hangman|2048|block|tower|lights|shape/.test(title))return "memory";
+      if(/typing|trivia|math|code|alphabet|brain|logic|higher|number/.test(title))return "quiz";
+      if(/dodge|runner|escape|racer|race|chaser|climb|hopper|parking|traffic|lava|desert|forest|ocean|cave/.test(title))return "dodge";
+      return "target";
+    }
+
+    function updateGenericArcade(delta) {
+      const state=arcadeState;
+      if(!state)return;
+      state.remaining=Math.max(0,state.remaining-delta);
+      state.clock+=delta;
+      if(Math.ceil(state.remaining)!==state.lastShownTime){
+        state.lastShownTime=Math.ceil(state.remaining);
+        updateArcadeHud();
+      }
+      const mode=getGenericMode();
+      let dx=(arcadeDirection("right")?1:0)-(arcadeDirection("left")?1:0);
+      let dy=(arcadeDirection("down")?1:0)-(arcadeDirection("up")?1:0);
+      if(dx||dy){
+        const length=Math.hypot(dx,dy)||1;
+        state.player.x=Math.max(state.player.r,Math.min(960-state.player.r,state.player.x+dx/length*state.moveSpeed*delta));
+        state.player.y=Math.max(state.player.r,Math.min(540-state.player.r,state.player.y+dy/length*state.moveSpeed*delta));
+      }
+      if(arcadePointer.active){
+        state.player.x+=(arcadePointer.x-state.player.x)*Math.min(1,delta*8);
+        state.player.y+=(arcadePointer.y-state.player.y)*Math.min(1,delta*8);
+      }
+      if(mode==="dodge"){
+        state.targets.forEach((target)=>{
+          target.x+=target.dx*delta;target.y+=target.dy*delta;
+          if(target.x<30||target.x>930)target.dx=-target.dx;
+          if(target.y<30||target.y>510)target.dy=-target.dy;
+        });
+        if(state.targets.some((target)=>Math.hypot(target.x-state.player.x,target.y-state.player.y)<target.r+state.player.r)){
+          finishArcadeGame("You crossed a hazard. Keep moving and find a safer route.");
+        }
+      }else if(mode==="target"){
+        state.targets.forEach((target)=>{
+          target.x+=target.dx*delta;target.y+=target.dy*delta;
+          if(target.x<30||target.x>930)target.dx=-target.dx;
+          if(target.y<30||target.y>510)target.dy=-target.dy;
+        });
+        for(let index=state.targets.length-1;index>=0;index--){
+          const target=state.targets[index];
+          if(Math.hypot(target.x-state.player.x,target.y-state.player.y)<target.r+state.player.r){
+            state.targets.splice(index,1);
+            setArcadeScore(arcadeScore+10);
+            state.hits++;
+            if(state.hits%5===0&&state.level<100){state.level++;arcadeTone(760);updateArcadeHud();}
+            respawnGenericTarget(state);
+            arcadeTone(620);
+            break;
+          }
+        }
+      }
+      if(state.remaining<=0)finishArcadeGame(state.hits>=state.goal?"Challenge complete!":"Time is up!",state.hits>=state.goal);
+    }
+
+    function respawnGenericTarget(state) {
+      state.targets.push({
+        x:60+Math.random()*840,y:60+Math.random()*420,r:20+Math.random()*8,
+        dx:(Math.random()<.5?-1:1)*(35+Math.random()*60),dy:(Math.random()<.5?-1:1)*(28+Math.random()*50),
+        color:["#ffd166","#ef7b89","#76d7c4","#86a8e7","#b7a3ff"][Math.floor(Math.random()*5)],
+        icon:["🎯","⭐","🔷","🟡","💎"][Math.floor(Math.random()*5)]
+      });
+    }
+
+    function hitGenericArcadeTarget(point) {
+      const state=arcadeState;
+      if(!state)return;
+      const mode=getGenericMode();
+      if(mode==="memory"){
+        const column=Math.floor(point.x/120),row=Math.floor(point.y/108);
+        const index=row*4+column;
+        if(index>=0&&index<state.memory.length&&!state.revealed.has(index)&&!state.matched.has(index)){
+          state.revealed.add(index);
+          const first=[...state.revealed].find((value)=>value!==index&&state.memory[value]===state.memory[index]);
+          if(first!==undefined){state.matched.add(index);state.matched.add(first);setArcadeScore(arcadeScore+10);arcadeTone(700);}
+          else if(state.revealed.size>2){state.revealed.clear();}
+          if(state.matched.size===state.memory.length)finishArcadeGame("Every pair matched. Great memory!",true);
+          drawArcadeGame();
+        }
+        return;
+      }
+      if(mode==="quiz"){
+        const answer=(Math.floor(point.x/240)+Math.floor(point.y/135))%4;
+        const correct=Math.floor(state.clock)%4;
+        if(answer===correct){setArcadeScore(arcadeScore+10);state.hits++;arcadeTone(730);}
+        else{arcadeTone(190);}
+        return;
+      }
+      for(let index=state.targets.length-1;index>=0;index--){
+        const target=state.targets[index];
+        if(Math.hypot(point.x-target.x,point.y-target.y)<=target.r+12){
+          state.targets.splice(index,1);
+          state.hits++;
+          setArcadeScore(arcadeScore+10);
+          if(state.hits%5===0&&state.level<100){state.level++;arcadeTone(760);updateArcadeHud();}
+          respawnGenericTarget(state);
+          arcadeTone(620);
+          drawArcadeGame();
+          return;
+        }
       }
     }
 
@@ -5046,6 +5278,40 @@
         ctx.fillStyle="#fff";ctx.font="800 19px system-ui";ctx.textAlign="center";
         ctx.fillText("CAUGHT "+state.hits+" / "+state.targetHits+"  •  LIVES "+state.lives,480,30);
         ctx.textBaseline="alphabetic";
+      }else{
+        const state=arcadeState,mode=getGenericMode();
+        fillArcadeBackground(mode==="dodge"?"#28385f":"#26345a","#17253a");
+        ctx.strokeStyle="rgba(255,255,255,.12)";
+        ctx.lineWidth=2;
+        for(let x=60;x<960;x+=120){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,540);ctx.stroke();}
+        for(let y=60;y<540;y+=108){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(960,y);ctx.stroke();}
+        if(mode==="memory"){
+          state.memory.forEach((value,index)=>{
+            const column=index%4,row=Math.floor(index/4),x=column*120+60,y=row*108+34;
+            ctx.fillStyle=state.matched.has(index)||state.revealed.has(index)?["#ff7e91","#72d6c5","#86a8e7","#ffd166","#b7a3ff","#72c4ea"][value]:"#405886";
+            ctx.beginPath();ctx.roundRect(x,y,96,84,12);ctx.fill();
+            if(state.matched.has(index)||state.revealed.has(index)){ctx.fillStyle="#fff";ctx.font="900 34px system-ui";ctx.textAlign="center";ctx.fillText(["★","◆","●","▲","■","✦"][value],x+48,y+57);}
+          });
+          ctx.fillStyle="#fff";ctx.font="800 18px system-ui";ctx.textAlign="right";ctx.fillText(getGenericGameTitle()+"  •  MATCH "+state.matched.size/2+" / "+state.memory.length/2,930,525);
+        }else if(mode==="quiz"){
+          ctx.fillStyle="rgba(255,255,255,.12)";
+          for(let row=0;row<4;row++)for(let column=0;column<4;column++){ctx.fillRect(column*240+18,row*135+18,204,99);}
+          ctx.fillStyle="#fff";ctx.font="900 54px system-ui";ctx.textAlign="center";
+          ["A","B","C","D"].forEach((letter,index)=>ctx.fillText(letter,index%4*240+120,Math.floor(index/4)*135+82));
+          ctx.font="800 20px system-ui";ctx.fillText(getGenericGameTitle()+"  •  Tap the matching answer",480,515);
+        }else{
+          state.targets.forEach((target)=>{
+            ctx.fillStyle=target.color;ctx.shadowColor=target.color;ctx.shadowBlur=12;
+            ctx.beginPath();ctx.arc(target.x,target.y,target.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+            ctx.fillStyle="#fff";ctx.font="900 20px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+            ctx.fillText(target.icon,target.x,target.y);
+          });
+          ctx.fillStyle=mode==="dodge"?"#ffcf70":"#79e8bb";
+          ctx.beginPath();ctx.arc(state.player.x,state.player.y,state.player.r,0,Math.PI*2);ctx.fill();
+          ctx.fillStyle="#1d3152";ctx.font="900 18px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+          ctx.fillText(mode==="dodge"?"!":"●",state.player.x,state.player.y);
+        }
+        ctx.textBaseline="alphabetic";
       }
     }
 
@@ -5488,6 +5754,14 @@
         updateArcadeHud();
         drawArcadeGame();
       }
+    });
+    document.getElementById("arcadeLevelSelect").addEventListener("change",()=>{
+      if(!currentArcadeGame||arcadeRunning||arcadePaused)return;
+      arcadeLevel=Math.max(1,Math.min(100,Number(document.getElementById("arcadeLevelSelect").value)||1));
+      arcadeState=createArcadeState(currentArcadeGame,arcadeDifficulty);
+      if(arcadeState&&typeof arcadeState==="object")arcadeState.level=arcadeLevel;
+      updateArcadeHud();
+      drawArcadeGame();
     });
     arcadeCanvas.addEventListener("pointermove",handleArcadePointer);
     arcadeCanvas.addEventListener("pointerdown",handleArcadePointer);
